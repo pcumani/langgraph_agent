@@ -23,7 +23,7 @@ load_dotenv()
 
 class FinalAgent:
     
-    def __init__(self, model_type: str="GOOGLE", system_prompt_path: str="system_prompt.yaml", use_memory: bool=False):
+    def __init__(self, model_type: str="GOOGLE", system_prompt_path: str="system_prompt.yaml", use_memory: bool=True):
         """
         Args: model_type "GOOGLE" or "HUGGINGFACE" or "OLLAMA"
         """
@@ -34,7 +34,7 @@ class FinalAgent:
         self.create_model(model_type, system_prompt=self.system_prompt, use_memory=use_memory)
 
         
-    def create_model(self, model_type: str, system_prompt: Union[str, dict, None]=None, use_memory: bool=False) -> CompiledStateGraph:
+    def create_model(self, model_type: str, system_prompt: Union[str, dict, None]=None, use_memory: bool=True) -> CompiledStateGraph:
         """Change the model type of the agent."""
 
         try:
@@ -177,8 +177,8 @@ class FinalAgent:
                 question = f"{question}\n\nAttached file extension: {attached_file['name'].split('.')[-1]}. File path: {attached_file['path']} - Attached file base64 encoded:\n{encoded_file}"
 
         if recursion_limit>0:
-            return self.agent.invoke({"messages": [HumanMessage(content=question)]}, {"recursion_limit": recursion_limit})
+            return self.agent.invoke({"messages": [HumanMessage(content=question)]}, {"recursion_limit": recursion_limit, "configurable": {"thread_id": "1"}})
         else:
-            return self.agent.invoke({"messages": [HumanMessage(content=question)]})
+            return self.agent.invoke({"messages": [HumanMessage(content=question)]}, {"configurable": {"thread_id": "1"}})
 
 
